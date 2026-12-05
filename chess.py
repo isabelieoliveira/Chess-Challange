@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 import os
 import sys
+args = ap.parse_args()
+if args.uci:
+    uci_mode()
+    return
 
 _AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path = [p for p in sys.path if os.path.abspath(p or os.getcwd()) != _AQUI]
@@ -341,7 +345,45 @@ def cor(fundo, frente=None, negrito=False):
 
 
 RESET = "\x1b[0m"
+def uci_mode(board=None):
+    eng = Engine()
+    if board is None:
+        board = chess.Board()
 
+print("id name Chess Challenge III")
+print("id author isabelieoliveira")
+print("uciok")
+
+while True:
+    line = sys.stdin.readline().strip()
+    if not line:
+        continue
+        parts = line.split()
+
+if parts[0] == "position":
+    board = chess.Board()
+
+if "startpos" in parts:
+    board = chess.Board()
+
+if "moves" in parts:
+    for uci in parts[parts.index("moves") + 1:]:
+        move = chess.Move.from_uci(uci)
+        if move in board.legal_moves:
+            board.push(move)
+
+elif parts[0] == "go":
+    seconds = 5
+    if "movetime" in parts:
+        i = parts.index("movetime")
+        seconds = int(parts[i + 1]) / 1000
+
+move, score. depth, nodes = eng.search(board, seconds)
+print(f"bestmove {move.uci()}")
+
+elif parts[0] in ("quit", "exit"):
+break
+ap.add_argument("--uci", action="store_true", help="executa no protocolo UCI")
 
 def desenhar_tabuleiro(board, virar, ultimo, simples):
     """Devolve as linhas do tabuleiro. 'virar' mostra do lado das pretas."""
